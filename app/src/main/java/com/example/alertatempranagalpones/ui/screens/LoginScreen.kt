@@ -40,6 +40,8 @@ import com.example.alertatempranagalpones.viewmodel.LoginViewModel
 @Composable
 fun LoginScreen(
     onIngresar: () -> Unit,
+    onRegistrarse: () -> Unit = {},
+    onRecuperar: () -> Unit = {},
     viewModel: LoginViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -143,6 +145,15 @@ fun LoginScreen(
             } else {
                 Text("Ingresar")
             }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(onClick = onRecuperar) {
+            Text("¿Olvidaste tu contraseña?")
+        }
+        TextButton(onClick = onRegistrarse) {
+            Text("Crear una cuenta")
         }
     }
 }

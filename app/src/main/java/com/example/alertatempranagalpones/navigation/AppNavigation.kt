@@ -12,9 +12,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.alertatempranagalpones.ui.screens.DetalleGalponScreen
+import com.example.alertatempranagalpones.ui.screens.FormularioGalponScreen
 import com.example.alertatempranagalpones.ui.screens.ListaGalponesScreen
 import com.example.alertatempranagalpones.ui.screens.LoginScreen
-import com.example.alertatempranagalpones.ui.screens.FormularioGalponScreen
+import com.example.alertatempranagalpones.ui.screens.RecuperarScreen
+import com.example.alertatempranagalpones.ui.screens.RegistroScreen
 
 @Composable
 fun AppNavigation() {
@@ -35,8 +37,18 @@ fun AppNavigation() {
                         // Quita el login de la pila: al volver atrás no regresa al login
                         popUpTo(Rutas.LOGIN) { inclusive = true }
                     }
-                }
+                },
+                onRegistrarse = { navController.navigate(Rutas.REGISTRO) },
+                onRecuperar = { navController.navigate(Rutas.RECUPERAR) }
             )
+        }
+
+        composable(Rutas.REGISTRO) {
+            RegistroScreen(onVolver = { navController.popBackStack() })
+        }
+
+        composable(Rutas.RECUPERAR) {
+            RecuperarScreen(onVolver = { navController.popBackStack() })
         }
 
         composable(Rutas.LISTA_GALPONES) {
@@ -61,6 +73,7 @@ fun AppNavigation() {
                 onEditar = { navController.navigate(Rutas.formularioGalpon(galponId)) }
             )
         }
+
         composable(
             route = Rutas.FORMULARIO_GALPON,
             arguments = listOf(navArgument("galponId") { type = NavType.LongType })
@@ -73,46 +86,3 @@ fun AppNavigation() {
         }
     }
 }
-
-
-
-
-/* @Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
-
-    NavHost(
-        navController = navController,
-        startDestination = Rutas.LOGIN
-    ) {
-        composable(Rutas.LOGIN) {
-            LoginScreen(
-                onIngresar = {
-                    navController.navigate(Rutas.LISTA_GALPONES) {
-                        // Quita el login de la pila: al volver atrás no regresa al login
-                        popUpTo(Rutas.LOGIN) { inclusive = true }
-                    }
-                }
-            )
-        }
-
-        composable(Rutas.LISTA_GALPONES) {
-            ListaGalponesScreen(
-                onGalponClick = { galponId ->
-                    navController.navigate(Rutas.detalleGalpon(galponId))
-                }
-            )
-        }
-
-        composable(
-            route = Rutas.DETALLE_GALPON,
-            arguments = listOf(navArgument("galponId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val galponId = backStackEntry.arguments?.getLong("galponId") ?: 0L
-            DetalleGalponScreen(
-                galponId = galponId,
-                onVolver = { navController.popBackStack() }
-            )
-        }
-    }
-} */
