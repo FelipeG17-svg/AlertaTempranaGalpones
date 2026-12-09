@@ -32,6 +32,15 @@ object RetrofitClient {
             .create(GalponApi::class.java)
     }
 
+    val authApi: AuthApi by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(AuthApi::class.java)
+    }
+
     val climaApi: ClimaApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://api.open-meteo.com/")
