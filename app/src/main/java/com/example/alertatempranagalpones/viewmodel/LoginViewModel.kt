@@ -8,6 +8,7 @@ import com.example.alertatempranagalpones.data.model.Usuario
 import com.example.alertatempranagalpones.data.remote.RetrofitClient
 import com.example.alertatempranagalpones.data.repository.AuthRepository
 import com.example.alertatempranagalpones.data.repository.ResultadoAuth
+import com.example.alertatempranagalpones.util.Validaciones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,8 +38,6 @@ class LoginViewModel(
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
-
-    private val patronCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     fun onCorreoChange(valor: String) {
         _uiState.update {
@@ -91,15 +90,7 @@ class LoginViewModel(
         }
     }
 
-    private fun validarCorreo(correo: String): String? = when {
-        correo.isBlank() -> "El correo es obligatorio"
-        !patronCorreo.matches(correo.trim()) -> "Ingresa un correo válido"
-        else -> null
-    }
+    private fun validarCorreo(correo: String): String? = Validaciones.correo(correo)
 
-    private fun validarClave(clave: String): String? = when {
-        clave.isBlank() -> "La contraseña es obligatoria"
-        clave.length < 6 -> "Debe tener al menos 6 caracteres"
-        else -> null
-    }
+    private fun validarClave(clave: String): String? = Validaciones.clave(clave)
 }

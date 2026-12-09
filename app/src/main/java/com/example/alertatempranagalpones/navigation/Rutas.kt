@@ -4,6 +4,8 @@ package com.example.alertatempranagalpones.navigation
 object Rutas {
     const val LOGIN = "login"
     const val LISTA_GALPONES = "galpones"
+    const val REGISTRO = "registro"
+    const val RECUPERAR = "recuperar"
     const val DETALLE_GALPON = "galpon/{galponId}"
 
     fun detalleGalpon(galponId: Long) = "galpon/$galponId"

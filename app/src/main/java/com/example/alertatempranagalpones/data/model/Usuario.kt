@@ -21,3 +21,21 @@ data class LoginRequest(
 data class MensajeError(
     val mensaje: String? = null
 )
+
+/** Cuerpo de la petición de registro. Todo usuario nuevo entra con el rol Operario. */
+data class RegistroRequest(
+    val nombre: String,
+    val email: String,
+    val contrasena: String
+)
+
+/** Cuerpo de la petición de recuperación de contraseña. */
+data class RecuperarRequest(
+    val email: String
+)
+
+/** Respuesta del servidor con la contraseña temporal generada. */
+data class RecuperarRespuesta(
+    val mensaje: String? = null,
+    val contrasenaTemporal: String = ""
+)
