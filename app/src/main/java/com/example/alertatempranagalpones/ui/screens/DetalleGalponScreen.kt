@@ -57,6 +57,7 @@ import com.example.alertatempranagalpones.ui.theme.EstadoAdvertencia
 import com.example.alertatempranagalpones.ui.theme.EstadoCritico
 import com.example.alertatempranagalpones.ui.theme.EstadoNormal
 import com.example.alertatempranagalpones.viewmodel.DetalleGalponViewModel
+import com.example.alertatempranagalpones.viewmodel.SesionViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,8 +78,10 @@ fun DetalleGalponScreen(
     onVolver: () -> Unit,
     onEditar: () -> Unit,
     viewModel: DetalleGalponViewModel = viewModel(),
-    galponesViewModel: GalponesViewModel = viewModel()
+    galponesViewModel: GalponesViewModel = viewModel(),
+    sesionViewModel: SesionViewModel = viewModel()
 ) {
+    val rol = sesionViewModel.rol
     val galpon by viewModel.galpon.collectAsState()
     val mediciones by viewModel.mediciones.collectAsState()
     val alertas by viewModel.alertas.collectAsState()
@@ -127,8 +130,11 @@ fun DetalleGalponScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = onEditar) { Text("Editar") }
-                    TextButton(onClick = { confirmarBorrado = true }) { Text("Borrar") }
+                    // Editar y borrar solo aparecen si el rol puede editar galpones
+                    if (rol.puedeEditarGalpones()) {
+                        TextButton(onClick = onEditar) { Text("Editar") }
+                        TextButton(onClick = { confirmarBorrado = true }) { Text("Borrar") }
+                    }
                 }
             )
         },
@@ -158,6 +164,7 @@ fun DetalleGalponScreen(
                     items(alertas, key = { "alerta-${it.id}" }) { alerta ->
                         TarjetaAlerta(
                             alerta = alerta,
+                            puedeRegistrar = rol.puedeRegistrarAcciones(),
                             onRegistrar = { alertaEnRegistro = alerta }
                         )
                     }
@@ -252,7 +259,7 @@ private fun ValorGrande(titulo: String, valor: String) {
 }
 
 @Composable
-private fun TarjetaAlerta(alerta: Alerta, onRegistrar: () -> Unit) {
+private fun TarjetaAlerta(alerta: Alerta, puedeRegistrar: Boolean, onRegistrar: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -281,8 +288,14 @@ private fun TarjetaAlerta(alerta: Alerta, onRegistrar: () -> Unit) {
                     text = "Acción realizada: " + (alerta.accionRealizada ?: "-"),
                     style = MaterialTheme.typography.bodyMedium
                 )
-            } else {
+            } else if (puedeRegistrar) {
                 Button(onClick = onRegistrar) { Text("Registrar acción") }
+            } else {
+                Text(
+                    text = "Tu rol no puede registrar acciones",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
