@@ -41,6 +41,7 @@ import com.example.alertatempranagalpones.data.model.EstadoGalpon
 import com.example.alertatempranagalpones.ui.components.GalponCard
 import com.example.alertatempranagalpones.util.Notificador
 import com.example.alertatempranagalpones.viewmodel.GalponesViewModel
+import com.example.alertatempranagalpones.viewmodel.SesionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +49,8 @@ fun ListaGalponesScreen(
     onGalponClick: (Long) -> Unit,
     onNuevoGalpon: () -> Unit,
     onPerfil: () -> Unit = {},
-    viewModel: GalponesViewModel = viewModel()
+    viewModel: GalponesViewModel = viewModel(),
+    sesionViewModel: SesionViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val galpones by viewModel.galpones.collectAsState()
@@ -87,7 +89,10 @@ fun ListaGalponesScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNuevoGalpon) { Text("+") }
+            // Solo los roles con permiso para editar galpones ven el botón de agregar
+            if (sesionViewModel.rol.puedeEditarGalpones()) {
+                FloatingActionButton(onClick = onNuevoGalpon) { Text("+") }
+            }
         }
     ) { innerPadding ->
         if (cargando) {
