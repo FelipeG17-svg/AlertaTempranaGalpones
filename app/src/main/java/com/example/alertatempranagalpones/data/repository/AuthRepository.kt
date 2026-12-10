@@ -3,6 +3,7 @@ package com.example.alertatempranagalpones.data.repository
 import com.example.alertatempranagalpones.data.local.AlmacenSesion
 import com.example.alertatempranagalpones.data.model.LoginRequest
 import com.example.alertatempranagalpones.data.model.MensajeError
+import com.example.alertatempranagalpones.data.model.PerfilRequest
 import com.example.alertatempranagalpones.data.model.RecuperarRequest
 import com.example.alertatempranagalpones.data.model.RegistroRequest
 import com.example.alertatempranagalpones.data.model.Usuario
@@ -83,6 +84,34 @@ class AuthRepository(
             throw e
         } catch (e: Exception) {
             ResultadoRecuperacion.Error(mensajeDeFalla(e))
+        }
+    }
+
+    /**
+     * Modifica el nombre del usuario con la sesión iniciada y, si se entrega, su contraseña.
+     * Con nuevaClave = null la contraseña no cambia. Si sale bien, actualiza la sesión guardada.
+     */
+    suspend fun actualizarPerfil(nombre: String, nuevaClave: String?): ResultadoAuth {
+        val actual = sesion.obtener()
+            ?: return ResultadoAuth.Error("No hay una sesión activa. Inicia sesión de nuevo.")
+        return try {
+            val respuesta = api.actualizarPerfil(
+                actual.id,
+                PerfilRequest(nombre.trim(), nuevaClave)
+            )
+            val usuario = respuesta.body()
+            if (respuesta.isSuccessful && usuario != null) {
+                sesion.guardar(usuario)
+                ResultadoAuth.Exito(usuario)
+            } else {
+                ResultadoAuth.Error(
+                    mensajeDeError(respuesta, "No se pudo guardar el perfil. Revisa los datos.")
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ResultadoAuth.Error(mensajeDeFalla(e))
         }
     }
 

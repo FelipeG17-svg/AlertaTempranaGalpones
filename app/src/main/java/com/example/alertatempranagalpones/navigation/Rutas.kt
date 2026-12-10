@@ -6,6 +6,7 @@ object Rutas {
     const val LISTA_GALPONES = "galpones"
     const val REGISTRO = "registro"
     const val RECUPERAR = "recuperar"
+    const val PERFIL = "perfil"
     const val DETALLE_GALPON = "galpon/{galponId}"
 
     fun detalleGalpon(galponId: Long) = "galpon/$galponId"

@@ -39,3 +39,9 @@ data class RecuperarRespuesta(
     val mensaje: String? = null,
     val contrasenaTemporal: String = ""
 )
+
+/** Cuerpo de la petición para modificar el perfil. Si la contraseña es null, no se cambia. */
+data class PerfilRequest(
+    val nombre: String,
+    val contrasena: String? = null
+)
