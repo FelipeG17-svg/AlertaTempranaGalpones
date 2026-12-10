@@ -15,6 +15,7 @@ import com.example.alertatempranagalpones.ui.screens.DetalleGalponScreen
 import com.example.alertatempranagalpones.ui.screens.FormularioGalponScreen
 import com.example.alertatempranagalpones.ui.screens.ListaGalponesScreen
 import com.example.alertatempranagalpones.ui.screens.LoginScreen
+import com.example.alertatempranagalpones.ui.screens.PerfilScreen
 import com.example.alertatempranagalpones.ui.screens.RecuperarScreen
 import com.example.alertatempranagalpones.ui.screens.RegistroScreen
 
@@ -58,6 +59,19 @@ fun AppNavigation() {
                 },
                 onNuevoGalpon = {
                     navController.navigate(Rutas.formularioGalpon())
+                },
+                onPerfil = { navController.navigate(Rutas.PERFIL) }
+            )
+        }
+
+        composable(Rutas.PERFIL) {
+            PerfilScreen(
+                onVolver = { navController.popBackStack() },
+                onCerrarSesion = {
+                    // Vacía la pila completa: al cerrar sesión no se puede volver atrás a la lista
+                    navController.navigate(Rutas.LOGIN) {
+                        popUpTo(Rutas.LISTA_GALPONES) { inclusive = true }
+                    }
                 }
             )
         }

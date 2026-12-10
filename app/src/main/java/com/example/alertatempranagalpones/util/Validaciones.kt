@@ -7,7 +7,9 @@ package com.example.alertatempranagalpones.util
  */
 object Validaciones {
 
-    private val patronCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    // Cada parte del dominio va separada por un solo punto (no acepta "galpones..cl")
+    private val patronCorreo =
+        Regex("^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$")
 
     fun nombre(valor: String): String? = when {
         valor.isBlank() -> "El nombre es obligatorio"
@@ -18,7 +20,7 @@ object Validaciones {
 
     fun correo(valor: String): String? = when {
         valor.isBlank() -> "El correo es obligatorio"
-        !patronCorreo.matches(valor.trim()) -> "Ingresa un correo válido"
+        !patronCorreo.matches(valor.trim()) || valor.contains("..") -> "Ingresa un correo válido"
         else -> null
     }
 

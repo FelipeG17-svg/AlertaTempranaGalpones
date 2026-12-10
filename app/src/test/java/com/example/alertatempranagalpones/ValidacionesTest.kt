@@ -51,4 +51,12 @@ class ValidacionesTest {
         assertEquals("Las contraseñas no coinciden", Validaciones.confirmacion("Clave123", "Clave124"))
         assertNull(Validaciones.confirmacion("Clave123", "Clave123"))
     }
+
+    @Test
+    fun correoConPuntosSeguidosEnElDominioEsInvalido() {
+        assertEquals("Ingresa un correo válido", Validaciones.correo("ana@galpones..cl"))
+        assertEquals("Ingresa un correo válido", Validaciones.correo("ana@.galpones.cl"))
+        assertEquals("Ingresa un correo válido", Validaciones.correo("ana..perez@galpones.cl"))
+        assertNull(Validaciones.correo("ana@mail.galpones.cl"))
+    }
 }
