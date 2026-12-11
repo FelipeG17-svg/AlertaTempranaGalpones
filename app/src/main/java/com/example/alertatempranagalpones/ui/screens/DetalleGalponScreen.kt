@@ -1,5 +1,23 @@
 package com.example.alertatempranagalpones.ui.screens
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.example.alertatempranagalpones.util.FotoGalpon
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
@@ -155,6 +173,12 @@ fun DetalleGalponScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { ResumenGalpon(actual) }
+                item {
+                    TarjetaFoto(
+                        galponId = galponId,
+                        puedeTomarFoto = rol.puedeRegistrarAcciones()
+                    )
+                }
 
                 // --- Alertas ---
                 item { Text("Alertas", style = MaterialTheme.typography.titleMedium) }
@@ -197,6 +221,62 @@ fun DetalleGalponScreen(
                 error
             }
         )
+    }
+}
+
+/** Foto del galpón tomada con la cámara del teléfono (recurso nativo). */
+@Composable
+private fun TarjetaFoto(galponId: Long, puedeTomarFoto: Boolean) {
+    val context = LocalContext.current
+    var version by remember { mutableIntStateOf(0) }
+
+    // Carga la foto fuera del hilo principal; se repite cada vez que se toma una nueva
+    val foto by produceState<Bitmap?>(null, galponId, version) {
+        value = withContext(Dispatchers.IO) { FotoGalpon.cargar(context, galponId) }
+    }
+
+    val tomarFoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { guardada ->
+        if (guardada) version++
+    }
+
+    Card(modifier = Modifier.fillMaxWidth().animateContentSize()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Foto del galpón", style = MaterialTheme.typography.titleMedium)
+
+            AnimatedVisibility(visible = foto != null, enter = fadeIn(tween(400))) {
+                foto?.let { imagen ->
+                    Image(
+                        bitmap = imagen.asImageBitmap(),
+                        contentDescription = "Foto del galpón",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                }
+            }
+            if (foto == null) {
+                Text("Este galpón aún no tiene foto.", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            if (puedeTomarFoto) {
+                OutlinedButton(
+                    onClick = { tomarFoto.launch(FotoGalpon.uriPara(context, galponId)) }
+                ) {
+                    Text(if (foto == null) "Tomar foto" else "Cambiar foto")
+                }
+            } else {
+                Text(
+                    "Tu rol no puede tomar fotos",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 
